@@ -1,5 +1,6 @@
 import abc
 import re
+import __main__
 from pathlib import Path
 from typing import Optional
 from typing import Union
@@ -24,14 +25,16 @@ class Solution(abc.ABC):
 
     def read_input(self) -> list[str]:
         file_type = f"example-{self.example}" if self.example else "input"
-        year_match = re.search(YEAR_PATTERN, str(Path(__file__)))
+        file_path = Path(__main__.__file__)
+
+        year_match = re.search(YEAR_PATTERN, str(file_path))
         if not year_match:
-            print("Year not found")
+            print(f"Year not found in path: {file_path}")
             exit(1)
 
         year = year_match.group(1)
+        path = (file_path.parent.parent.parent / f"inputs/{year}/day-{self.day:02}-{file_type}.txt").resolve()
 
-        path = (Path(__file__).parent.parent.parent / f"inputs/{year}/day-{self.day:02}-{file_type}.txt").resolve()
         with open(path, "r") as f:
             all_lines = f.read().strip()
             return [r.strip() for r in all_lines.splitlines()]
