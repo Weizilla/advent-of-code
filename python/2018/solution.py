@@ -1,9 +1,12 @@
 import abc
+import re
 from pathlib import Path
 from typing import Optional
 from typing import Union
 
 import colorama
+
+YEAR_PATTERN = r"\/(\d{4})\/"
 
 
 class Solution(abc.ABC):
@@ -19,14 +22,21 @@ class Solution(abc.ABC):
     def part2(self) -> Union[str, int]:
         raise NotImplementedError("Not implemented")
 
-    def read_input(self) -> [str]:
+    def read_input(self) -> list[str]:
         file_type = f"example-{self.example}" if self.example else "input"
-        path = (Path(__file__).parent / f"inputs/day-{self.day:02}-{file_type}.txt").resolve()
+        year_match = re.search(YEAR_PATTERN, str(Path(__file__)))
+        if not year_match:
+            print("Year not found")
+            exit(1)
+
+        year = year_match.group(1)
+
+        path = (Path(__file__).parent.parent.parent / f"inputs/{year}/day-{self.day:02}-{file_type}.txt").resolve()
         with open(path, "r") as f:
             all_lines = f.read().strip()
             return [r.strip() for r in all_lines.splitlines()]
 
-    def read_int_input(self) -> [int]:
+    def read_int_input(self) -> list[int]:
         return [int(i) for i in self.read_input()]
 
     def run(self, example: Optional[int] = None):
